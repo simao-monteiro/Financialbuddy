@@ -7,34 +7,131 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
+  <div class="rate-bar" role="status">
+    <span class="rate-bar-label">Taxa de câmbio</span>
+    <span id="rate-info" class="rate-info"></span>
+    <button id="btn-refresh-rate" class="btn-icon" title="Atualizar taxa de câmbio" aria-label="Atualizar taxa de câmbio">⟳</button>
+  </div>
   <header class="app-header">
-    <div class="app-title">
-      <span class="app-logo" aria-hidden="true"></span>
-      <h1>As Minhas Despesas</h1>
+    <div class="app-brand">
+      <button id="btn-avatar" class="avatar" type="button" title="Mudar foto de perfil" aria-label="Mudar foto de perfil">
+        <img id="avatar-img" alt="Foto de perfil" hidden />
+        <svg id="avatar-placeholder" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>
+      </button>
+      <input type="file" id="input-avatar" accept="image/*" hidden />
+      <button class="app-title" data-view="inicio" type="button" aria-label="Voltar ao menu inicial">
+        <h1>As Minhas Despesas</h1>
+      </button>
     </div>
     <div class="header-controls">
       <div class="currency-toggle" role="group" aria-label="Moeda de visualização">
         <button class="currency-btn" data-currency="EUR">EUR (€)</button>
         <button class="currency-btn" data-currency="CZK">CZK (Kč)</button>
       </div>
-      <div class="rate-box">
-        <span id="rate-info" class="rate-info"></span>
-        <button id="btn-refresh-rate" class="btn-icon" title="Atualizar taxa de câmbio" aria-label="Atualizar taxa de câmbio">⟳</button>
-      </div>
       <div class="backup-box">
         <button id="btn-export-backup" class="btn-icon" title="Exportar backup (ficheiro .json)" aria-label="Exportar backup">⬇</button>
+        <button id="btn-export-csv" class="btn-icon" title="Exportar despesas para Excel (.csv)" aria-label="Exportar despesas para CSV">CSV</button>
         <button id="btn-import-backup" class="btn-icon" title="Importar backup (ficheiro .json)" aria-label="Importar backup">⬆</button>
         <input type="file" id="input-import-backup" accept="application/json" hidden />
       </div>
     </div>
   </header>
 
-  <nav class="view-tabs" role="tablist" aria-label="Navegação principal">
-    <button class="view-tab active" data-view="despesas" role="tab" aria-selected="true">Despesas</button>
-    <button class="view-tab" data-view="resumo" role="tab" aria-selected="false">Resumo mensal</button>
+  <section id="view-inicio" class="view home">
+    <div class="home-inner">
+      <div class="home-hero">
+        <h2 class="home-greeting" id="home-greeting">Olá!</h2>
+        <p class="home-sub">O que queres ver hoje?</p>
+      </div>
+      <section class="home-summary" aria-label="Resumo do mês atual">
+        <div class="stat-row">
+          <div class="stat-tile">
+            <span class="stat-label">Gasto este mês</span>
+            <strong id="home-spent" class="stat-value"></strong>
+            <span id="home-spent-detail" class="stat-detail"></span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Ainda disponível</span>
+            <strong id="home-left" class="stat-value"></strong>
+            <span class="stat-detail">do orçamento de 400 €</span>
+          </div>
+        </div>
+        <div id="home-budget" class="budget-progress"></div>
+        <div id="home-alerts" class="alert-list" aria-live="polite"></div>
+      </section>
+      <div class="home-grid">
+        <button class="home-card" data-view="despesas" type="button">
+          <span class="home-card-icon home-icon-despesas">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z" /><path d="M9 7h6M9 11h6M9 15h4" /></svg>
+          </span>
+          <span class="home-card-title">Despesas</span>
+          <span class="home-card-desc">Regista os gastos da semana e acompanha o total do mês.</span>
+          <span class="home-card-go" aria-hidden="true">→</span>
+        </button>
+        <button class="home-card" data-view="investimentos" type="button">
+          <span class="home-card-icon home-icon-invest">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18" /><path d="M4 16l5-5 4 4 7-8" /><path d="M15 7h5v5" /></svg>
+          </span>
+          <span class="home-card-title">Investimentos</span>
+          <span class="home-card-desc">ETFs, poupanças e ações a render dia após dia.</span>
+          <span class="home-card-go" aria-hidden="true">→</span>
+        </button>
+        <button class="home-card" data-view="balanco" type="button">
+          <span class="home-card-icon home-icon-balanco">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 21h10M4 7h16" /><path d="M4 7l-3 7a3 3 0 0 0 6 0zM20 7l-3 7a3 3 0 0 0 6 0z" /></svg>
+          </span>
+          <span class="home-card-title">Balanço</span>
+          <span class="home-card-desc">Quanto ganhaste, gastaste, investiste e o que sobrou.</span>
+          <span class="home-card-go" aria-hidden="true">→</span>
+        </button>
+        <button class="home-card" data-view="rendimentos" type="button">
+          <span class="home-card-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="12" cy="12" r="2.6" /><path d="M6 9.5v.01M18 14.5v.01" /></svg>
+          </span>
+          <span class="home-card-title">Rendimentos</span>
+          <span class="home-card-desc">Regista o dinheiro que recebes: ordenado, extras, subsídios.</span>
+          <span class="home-card-go" aria-hidden="true">→</span>
+        </button>
+        <button class="home-card" data-view="anos" type="button">
+          <span class="home-card-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /><path d="M8 14h3M13 14h3M8 17.5h3" /></svg>
+          </span>
+          <span class="home-card-title">Anos</span>
+          <span class="home-card-desc">Escolhe um ano e vê o resumo mês a mês.</span>
+          <span class="home-card-go" aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <nav class="view-tabs" role="tablist" aria-label="Navegação principal" hidden>
+    <button class="view-tab" data-view="inicio" role="tab" aria-selected="false">
+      <svg class="view-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8" /><path d="M5 10v10h14V10" /><path d="M10 20v-6h4v6" /></svg>
+      <span>Início</span>
+    </button>
+    <button class="view-tab" data-view="despesas" role="tab" aria-selected="false">
+      <svg class="view-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z" /><path d="M9 7h6M9 11h6M9 15h4" /></svg>
+      <span>Despesas</span>
+    </button>
+    <button class="view-tab" data-view="investimentos" role="tab" aria-selected="false">
+      <svg class="view-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18" /><path d="M4 16l5-5 4 4 7-8" /><path d="M15 7h5v5" /></svg>
+      <span>Investimentos</span>
+    </button>
+    <button class="view-tab" data-view="balanco" role="tab" aria-selected="false">
+      <svg class="view-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 21h10M4 7h16" /><path d="M4 7l-3 7a3 3 0 0 0 6 0zM20 7l-3 7a3 3 0 0 0 6 0z" /></svg>
+      <span>Balanço</span>
+    </button>
+    <button class="view-tab" data-view="rendimentos" role="tab" aria-selected="false">
+      <svg class="view-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="12" cy="12" r="2.6" /><path d="M6 9.5v.01M18 14.5v.01" /></svg>
+      <span>Rendimentos</span>
+    </button>
+    <button class="view-tab" data-view="anos" role="tab" aria-selected="false">
+      <svg class="view-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /><path d="M8 14h3M13 14h3M8 17.5h3" /></svg>
+      <span>Anos</span>
+    </button>
   </nav>
 
-  <div id="view-despesas" class="view">
+  <div id="view-despesas" class="view" hidden>
     <nav class="week-nav">
       <button id="btn-prev-week" class="btn-nav" aria-label="Semana anterior">◀</button>
       <span id="week-range-label" class="week-range-label"></span>
@@ -72,16 +169,127 @@
         <h2>Total gasto no mês</h2>
         <div id="month-summary" class="month-summary"></div>
       </section>
+
+      <section class="chart-section" aria-label="Despesas recorrentes">
+        <h2>Despesas recorrentes</h2>
+        <p class="form-hint">São adicionadas automaticamente todos os meses, no dia escolhido (renda, subscrições, ginásio…).</p>
+        <form id="recurring-form" class="form-grid inline-form">
+          <label>Descrição
+            <input type="text" id="recurring-desc" placeholder="ex.: Netflix" required />
+          </label>
+          <label>Valor
+            <input type="number" id="recurring-amount" min="0" step="0.01" required />
+          </label>
+          <label>Moeda
+            <select id="recurring-currency"><option value="EUR">EUR</option><option value="CZK">CZK</option></select>
+          </label>
+          <label>Categoria
+            <select id="recurring-category"></select>
+          </label>
+          <label>Dia do mês
+            <input type="number" id="recurring-day" min="1" max="31" value="1" required />
+          </label>
+          <button type="submit" class="btn-primary">Adicionar</button>
+        </form>
+        <div id="recurring-list" class="simple-list"></div>
+      </section>
     </main>
   </div>
 
-  <div id="view-resumo" class="view" hidden>
-    <section class="income-settings" aria-label="Ordenado mensal">
-      <label for="input-monthly-income">Ordenado mensal:</label>
-      <input type="number" id="input-monthly-income" min="0" step="10" />
-      <span class="limit-settings-unit">€</span>
-    </section>
+  <div id="view-investimentos" class="view" hidden>
+    <main>
+      <section class="chart-section" aria-label="Novo investimento">
+        <h2>Novo investimento</h2>
+        <form id="invest-form" class="invest-form">
+          <div class="form-step">
+            <span class="form-step-label">1. Tipo de investimento</span>
+            <div class="choice-group" role="radiogroup" aria-label="Tipo de investimento">
+              <label class="choice"><input type="radio" name="invest-type" value="etf" /><span>ETF</span></label>
+              <label class="choice"><input type="radio" name="invest-type" value="cash" /><span>Invest on cash</span></label>
+              <label class="choice"><input type="radio" name="invest-type" value="shares" /><span>Shares</span></label>
+            </div>
+          </div>
 
+          <div id="invest-step-interest" class="form-step" hidden>
+            <span class="form-step-label">2. Como rende o juro?</span>
+            <div class="choice-group" role="radiogroup" aria-label="Tipo de juro">
+              <label class="choice"><input type="radio" name="invest-interest" value="composto" /><span>Juro composto</span></label>
+              <label class="choice"><input type="radio" name="invest-interest" value="dividendo" /><span>Dividendo diário</span></label>
+            </div>
+            <p id="invest-interest-hint" class="form-hint"></p>
+          </div>
+
+          <div id="invest-step-details" class="form-step" hidden>
+            <span class="form-step-label">3. Quanto está a acumular?</span>
+            <div class="form-grid">
+              <label>Nome
+                <input type="text" id="invest-name" placeholder="ex.: VWCE, Conta poupança" />
+              </label>
+              <label>Valor investido
+                <input type="number" id="invest-amount" min="0" step="0.01" required />
+              </label>
+              <label>Moeda
+                <select id="invest-currency">
+                  <option value="EUR">EUR</option>
+                  <option value="CZK">CZK</option>
+                </select>
+              </label>
+              <label>Taxa anual (%)
+                <input type="number" id="invest-rate" min="0" step="0.01" required />
+              </label>
+              <label>Data de início
+                <input type="date" id="invest-start" required />
+              </label>
+            </div>
+            <button type="submit" class="btn-primary">Adicionar investimento</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="stat-row" aria-label="Totais dos investimentos">
+        <div class="stat-tile">
+          <span class="stat-label">Total investido</span>
+          <strong id="invest-total-principal" class="stat-value"></strong>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Valor atual</span>
+          <strong id="invest-total-value" class="stat-value"></strong>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Acumulado</span>
+          <strong id="invest-total-gain" class="stat-value balance-positive"></strong>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Rende por dia</span>
+          <strong id="invest-total-daily" class="stat-value"></strong>
+        </div>
+      </section>
+
+      <section class="chart-section" aria-label="Os meus investimentos">
+        <h2>Os meus investimentos</h2>
+        <div id="invest-list" class="invest-list"></div>
+      </section>
+
+      <section class="chart-section" aria-label="Metas de poupança">
+        <h2>Metas de poupança</h2>
+        <form id="goal-form" class="form-grid inline-form">
+          <label>Meta
+            <input type="text" id="goal-name" placeholder="ex.: Viagem, Fundo de emergência" required />
+          </label>
+          <label>Objetivo (€)
+            <input type="number" id="goal-target" min="1" step="1" required />
+          </label>
+          <label>Já poupado (€)
+            <input type="number" id="goal-saved" min="0" step="1" value="0" />
+          </label>
+          <button type="submit" class="btn-primary">Criar meta</button>
+        </form>
+        <div id="goal-list" class="simple-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="view-balanco" class="view" hidden>
     <nav class="week-nav">
       <button id="btn-prev-month" class="btn-nav" aria-label="Mês anterior">◀</button>
       <span id="month-range-label" class="week-range-label"></span>
@@ -90,19 +298,30 @@
     </nav>
 
     <main>
-      <section class="stat-row" aria-label="Resumo do mês">
+      <section class="stat-row" aria-label="Balanço do mês">
         <div class="stat-tile">
-          <span class="stat-label"><span class="compare-dot compare-dot-income"></span>Ganhos</span>
+          <span class="stat-label">Orçamento mensal</span>
           <strong id="stat-income" class="stat-value"></strong>
+          <span id="stat-income-detail" class="stat-detail"></span>
         </div>
         <div class="stat-tile">
-          <span class="stat-label"><span class="compare-dot compare-dot-expenses"></span>Gastos</span>
+          <span class="stat-label"><span class="legend-dot bal-gastos"></span>Gastos</span>
           <strong id="stat-expenses" class="stat-value"></strong>
         </div>
         <div class="stat-tile">
-          <span class="stat-label">Saldo</span>
+          <span class="stat-label"><span class="legend-dot bal-invest"></span>Investido</span>
+          <strong id="stat-invested" class="stat-value"></strong>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label"><span class="legend-dot bal-sobra"></span>Sobrou</span>
           <strong id="stat-balance" class="stat-value"></strong>
         </div>
+      </section>
+
+      <section class="chart-section" aria-label="Ganhos, gastos e investimentos do mês">
+        <h2>Dinheiro do mês</h2>
+        <div id="balance-pie-container" class="pie-container"></div>
+        <p id="balance-note" class="balance-note balance-negative" hidden></p>
       </section>
 
       <section class="chart-section" aria-label="Progresso dos orçamentos mensais">
@@ -110,9 +329,9 @@
         <div id="budget-progress" class="budget-progress"></div>
       </section>
 
-      <section class="chart-section" aria-label="Comparação entre ganhos e gastos">
-        <h2>Ganhos vs. gastos</h2>
-        <div id="compare-chart" class="compare-chart"></div>
+      <section class="chart-section" aria-label="Comparação com o mês anterior">
+        <h2>Comparação com o mês anterior</h2>
+        <div id="month-compare" class="compare-table"></div>
       </section>
 
       <section class="chart-section" aria-label="Total gasto por categoria">
@@ -123,6 +342,106 @@
       <section class="chart-section" aria-label="Percentagem de gastos por categoria">
         <h2>Distribuição por categoria</h2>
         <div id="category-pie-container" class="pie-container"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="view-rendimentos" class="view" hidden>
+    <nav class="week-nav">
+      <button id="btn-prev-income-month" class="btn-nav" aria-label="Mês anterior">◀</button>
+      <span id="income-month-label" class="week-range-label"></span>
+      <button id="btn-next-income-month" class="btn-nav" aria-label="Mês seguinte">▶</button>
+      <button id="btn-current-income-month" class="btn-today">Mês atual</button>
+    </nav>
+
+    <main>
+      <section class="stat-row" aria-label="Totais de rendimentos">
+        <div class="stat-tile">
+          <span class="stat-label">Recebido no mês</span>
+          <strong id="income-month-total" class="stat-value balance-positive"></strong>
+          <span id="income-month-detail" class="stat-detail"></span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Recebido no ano</span>
+          <strong id="income-year-total" class="stat-value"></strong>
+          <span id="income-year-detail" class="stat-detail"></span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Média por mês</span>
+          <strong id="income-year-avg" class="stat-value"></strong>
+          <span class="stat-detail">no ano selecionado</span>
+        </div>
+      </section>
+
+      <section class="chart-section" aria-label="Novo rendimento">
+        <h2>Novo rendimento</h2>
+        <form id="income-form" class="form-grid inline-form">
+          <label>Descrição
+            <input type="text" id="income-desc" placeholder="ex.: Ordenado de dezembro" required />
+          </label>
+          <label>Tipo
+            <select id="income-source">
+              <option value="ordenado">Ordenado</option>
+              <option value="freelance">Trabalho extra</option>
+              <option value="subsidio">Subsídio</option>
+              <option value="outros">Outros</option>
+            </select>
+          </label>
+          <label>Valor
+            <input type="number" id="income-amount" min="0" step="0.01" required />
+          </label>
+          <label>Moeda
+            <select id="income-currency"><option value="EUR">EUR</option><option value="CZK">CZK</option></select>
+          </label>
+          <label>Data
+            <input type="date" id="income-date" required />
+          </label>
+          <button type="submit" class="btn-primary">Adicionar</button>
+        </form>
+      </section>
+
+      <section class="chart-section" aria-label="Rendimentos do mês">
+        <h2>Rendimentos do mês</h2>
+        <div id="income-list" class="simple-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="view-anos" class="view" hidden>
+    <nav class="year-picker" id="year-picker" role="group" aria-label="Escolher ano"></nav>
+
+    <main>
+      <section class="stat-row" aria-label="Resumo do ano">
+        <div class="stat-tile">
+          <span class="stat-label"><span class="legend-dot bal-gastos"></span>Gasto no ano</span>
+          <strong id="year-spent" class="stat-value"></strong>
+          <span id="year-spent-detail" class="stat-detail"></span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Média por mês</span>
+          <strong id="year-avg" class="stat-value"></strong>
+          <span id="year-avg-detail" class="stat-detail"></span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label"><span class="legend-dot bal-invest"></span>Investido</span>
+          <strong id="year-invested" class="stat-value"></strong>
+          <span id="year-earnings" class="stat-detail"></span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Meses dentro do orçamento</span>
+          <strong id="year-ok-months" class="stat-value"></strong>
+          <span class="stat-detail">orçamento de 400 € por mês</span>
+        </div>
+      </section>
+
+      <section class="chart-section" aria-label="Gastos mês a mês">
+        <h2>Gastos mês a mês</h2>
+        <div id="year-chart-container" class="chart-container"></div>
+      </section>
+
+      <section class="chart-section" aria-label="Gastos por categoria no ano">
+        <h2>Total por categoria</h2>
+        <div id="year-categories" class="compare-table"></div>
       </section>
     </main>
   </div>

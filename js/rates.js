@@ -1,11 +1,38 @@
 // EUR -> CZK exchange rate, cached in localStorage and refreshed once a day.
-// Frankfurter (frankfurter.app) is a free, key-less, CORS-friendly rates API.
+// Frankfurter (ECB reference rates) is the main source; open.er-api.com is the
+// fallback. Both are free, key-less and CORS-friendly.
 // Exposed as window.ContasRates (plain script, no ES modules).
 
 (function (global) {
   const RATE_KEY = 'contas_rate_v1';
-  const DEFAULT_RATE = 25; // used only if there is no cache and the network call fails
-  const API_URL = 'https://api.frankfurter.app/latest?from=EUR&to=CZK';
+  const DEFAULT_RATE = 24.35; // used only if there is no cache and the network call fails
+  // frankfurter.app now redirects to frankfurter.dev, so call the new host directly.
+  const SOURCES = [
+    {
+      url: 'https://api.frankfurter.dev/v1/latest?base=EUR&symbols=CZK',
+      pick: (data) => data?.rates?.CZK,
+    },
+    {
+      url: 'https://open.er-api.com/v6/latest/EUR',
+      pick: (data) => data?.rates?.CZK,
+    },
+  ];
+
+  async function fetchRate() {
+    let lastError;
+    for (const source of SOURCES) {
+      try {
+        const res = await fetch(source.url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rate = source.pick(await res.json());
+        if (!rate) throw new Error('Resposta sem taxa CZK');
+        return rate;
+      } catch (err) {
+        lastError = err;
+      }
+    }
+    throw lastError;
+  }
 
   function readCache() {
     try {
@@ -39,11 +66,7 @@
     }
 
     try {
-      const res = await fetch(API_URL);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      const rate = data?.rates?.CZK;
-      if (!rate) throw new Error('Resposta sem taxa CZK');
+      const rate = await fetchRate();
       const fresh = { rate, fetchedAt: new Date().toISOString() };
       writeCache(fresh);
       return { ...fresh, stale: false };

@@ -128,10 +128,13 @@
    * @param {Array<{label:string, value:number, colorClass:string}>} items
    * @param {(value:number, opts?:{compact?:boolean}) => string} formatAmount
    */
-  function renderPieChart(container, items, formatAmount) {
+  function renderPieChart(container, items, formatAmount, {
+    emptyMessage = 'Sem despesas neste mês.',
+    ariaLabel = 'Percentagem de gastos por categoria',
+  } = {}) {
     const total = items.reduce((sum, i) => sum + i.value, 0);
     if (total <= 0) {
-      container.innerHTML = '<p class="empty-day-msg">Sem despesas neste mês.</p>';
+      container.innerHTML = `<p class="empty-day-msg">${emptyMessage}</p>`;
       return;
     }
 
@@ -176,11 +179,94 @@
 
     container.innerHTML = `
       <div class="pie-wrap">
-        <svg viewBox="0 0 ${size} ${size}" class="pie-svg" role="img" aria-label="Percentagem de gastos por categoria">${paths}</svg>
+        <svg viewBox="0 0 ${size} ${size}" class="pie-svg" role="img" aria-label="${ariaLabel}">${paths}</svg>
         <div class="chart-legend pie-legend">${legend}</div>
       </div>
     `;
   }
 
-  global.ContasChart = { renderWeekChart, renderPieChart };
+  // Tilted ("3D") pie: an elliptical top face plus the visible front wall of
+  // each slice. Angles run clockwise from the back (-90°); the front wall is
+  // the part of the rim between 0° and 180°, where sin(angle) > 0.
+  // Items may carry a `group` so the legend is split under group headings.
+  function render3DPieChart(container, items, formatAmount, { emptyMessage, ariaLabel }) {
+    const total = items.reduce((sum, i) => sum + i.value, 0);
+    if (total <= 0) {
+      container.innerHTML = `<p class="empty-day-msg">${emptyMessage}</p>`;
+      return;
+    }
+
+    const rx = 130;
+    const ry = 72;
+    const depth = 26;
+    const cx = rx + 6;
+    const cy = ry + 6;
+    const width = cx * 2;
+    const height = cy + ry + depth + 6;
+    const pt = (a, dy = 0) => `${(cx + rx * Math.cos(a)).toFixed(2)},${(cy + dy + ry * Math.sin(a)).toFixed(2)}`;
+
+    let angle = -Math.PI / 2;
+    const slices = items
+      .filter((item) => item.value > 0)
+      .map((item) => {
+        const pct = item.value / total;
+        const a0 = angle;
+        const a1 = angle + pct * Math.PI * 2;
+        angle = a1;
+        return { item, pct, a0, a1 };
+      });
+
+    const title = ({ item, pct }) => `<title>${item.label}: ${formatAmount(item.value)} (${Math.round(pct * 100)}%)</title>`;
+
+    const walls = slices
+      .map((s) => {
+        const b0 = Math.max(s.a0, 0);
+        const b1 = Math.min(s.a1, Math.PI);
+        if (b1 <= b0) return '';
+        const d = `M ${pt(b0)} A ${rx},${ry} 0 0 1 ${pt(b1)} L ${pt(b1, depth)} A ${rx},${ry} 0 0 0 ${pt(b0, depth)} Z`;
+        return `<path class="pie-slice pie-side ${s.item.colorClass}" d="${d}">${title(s)}</path>`;
+      })
+      .join('');
+
+    const tops = slices
+      .map((s) => {
+        const d =
+          s.pct >= 0.9999
+            ? `M ${cx - rx},${cy} A ${rx},${ry} 0 1 1 ${cx + rx},${cy} A ${rx},${ry} 0 1 1 ${cx - rx},${cy} Z`
+            : `M ${cx},${cy} L ${pt(s.a0)} A ${rx},${ry} 0 ${s.a1 - s.a0 > Math.PI ? 1 : 0} 1 ${pt(s.a1)} Z`;
+        return `<path class="pie-slice pie-top ${s.item.colorClass}" d="${d}">${title(s)}</path>`;
+      })
+      .join('');
+
+    const legendItem = (item) => {
+      const pct = Math.round((item.value / total) * 100);
+      return `<span class="legend-item"><span class="legend-dot ${item.colorClass}"></span>${item.label} — ${pct}% (${formatAmount(item.value, { compact: true })})</span>`;
+    };
+    const groups = [...new Set(items.map((i) => i.group || ''))];
+    const legend = groups
+      .map((g) => {
+        const heading = g ? `<span class="legend-group">${g}</span>` : '';
+        return heading + items.filter((i) => (i.group || '') === g).map(legendItem).join('');
+      })
+      .join('');
+
+    container.innerHTML = `
+      <div class="pie-wrap">
+        <svg viewBox="0 0 ${width} ${height}" class="pie3d-svg" role="img" aria-label="${ariaLabel}">
+          <defs>
+            <radialGradient id="pie3d-shine" cx="35%" cy="25%" r="80%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28" />
+              <stop offset="60%" stop-color="#ffffff" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          ${walls}
+          ${tops}
+          <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#pie3d-shine)" pointer-events="none" />
+        </svg>
+        <div class="chart-legend pie-legend">${legend}</div>
+      </div>
+    `;
+  }
+
+  global.ContasChart = { renderWeekChart, renderPieChart, render3DPieChart };
 })(window);

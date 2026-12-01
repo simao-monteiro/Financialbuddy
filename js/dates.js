@@ -75,6 +75,13 @@
     return { year: year + Math.floor(total / 12), month: ((total % 12) + 12) % 12 };
   }
 
+  // Whole days from a to b (b - a), ignoring DST shifts.
+  function daysBetween(a, b) {
+    const utcA = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+    const utcB = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+    return Math.round((utcB - utcA) / 86400000);
+  }
+
   global.ContasDates = {
     toISODate,
     parseISODate,
@@ -87,5 +94,6 @@
     getMonthsInWeek,
     formatMonthLabel,
     addMonths,
+    daysBetween,
   };
 })(window);
