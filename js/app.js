@@ -1104,6 +1104,11 @@ function renderAnos() {
 
   document.getElementById('year-spent').textContent = formatAmount(spent);
   document.getElementById('year-spent-detail').textContent = `${state.expenses.filter((e) => parseISODate(e.date).getFullYear() === year).length} despesas registadas`;
+  const monthlyIncome = MONTH_SHORT.map((_, m) => incomeForMonth(year, m));
+  const incomeTotal = monthlyIncome.reduce((a, b) => a + b, 0);
+  const incomeCount = state.incomes.filter((i) => parseISODate(i.date).getFullYear() === year).length;
+  document.getElementById('year-incomes').textContent = formatAmount(incomeTotal);
+  document.getElementById('year-incomes-detail').textContent = `${incomeCount} ${incomeCount === 1 ? 'entrada' : 'entradas'} · sobra ${formatAmount(incomeTotal - spent)} face aos gastos`;
   document.getElementById('year-avg').textContent = counted ? formatAmount(spent / counted) : formatAmount(0);
   document.getElementById('year-avg-detail').textContent = counted ? `em ${counted} ${counted === 1 ? 'mês' : 'meses'}` : 'ano ainda não começou';
   document.getElementById('year-invested').textContent = formatAmount(invested);
@@ -1120,6 +1125,15 @@ function renderAnos() {
     colorClass: '',
   }));
   renderWeekChart(document.getElementById('year-chart-container'), bars, formatAmount, `Gastos por mês em ${year}`);
+
+  const incomeBars = monthlyIncome.map((value, m) => ({
+    label: MONTH_SHORT[m],
+    dateLabel: '',
+    value,
+    threshold: null,
+    colorClass: 'chart-bar-neutral',
+  }));
+  renderWeekChart(document.getElementById('year-income-chart-container'), incomeBars, formatAmount, `Rendimentos por mês em ${year}`);
 
   const catTotals = {};
   CATEGORIES.forEach((c) => (catTotals[c.id] = 0));
