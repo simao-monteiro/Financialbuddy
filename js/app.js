@@ -63,6 +63,7 @@ const state = {
   settings: { displayCurrency: 'EUR', monthlyIncome: 0 },
   rate: { rate: 25, fetchedAt: null, stale: true },
   goals: [],
+  editingGoalId: null,
   recurring: [],
 };
 
@@ -1018,6 +1019,26 @@ function renderGoals() {
   const list = document.getElementById('goal-list');
   list.innerHTML = state.goals.length
     ? state.goals.map((g) => {
+      if (g.id === state.editingGoalId) {
+        return `
+      <div class="limit-meter goal-editing" data-goal-card="${g.id}">
+        <div class="form-grid">
+          <label>Meta
+            <input type="text" data-goal-field="name" value="${escapeHtml(g.name)}" />
+          </label>
+          <label>Objetivo (€)
+            <input type="number" data-goal-field="target" min="1" step="1" value="${g.target}" />
+          </label>
+          <label>Já poupado (€)
+            <input type="number" data-goal-field="saved" min="0" step="1" value="${g.saved}" />
+          </label>
+        </div>
+        <div class="goal-actions">
+          <button class="btn-primary" data-goal-action="save" data-id="${g.id}">Guardar</button>
+          <button class="btn-today" data-goal-action="cancel" data-id="${g.id}">Cancelar</button>
+        </div>
+      </div>`;
+      }
       const ratio = g.target > 0 ? g.saved / g.target : 0;
       const done = ratio >= 1;
       return `
@@ -1030,6 +1051,7 @@ function renderGoals() {
         <div class="goal-actions">
           <button class="btn-today" data-goal-action="add" data-id="${g.id}">+ Adicionar</button>
           <button class="btn-today" data-goal-action="sub" data-id="${g.id}">− Retirar</button>
+          <button class="btn-today" data-goal-action="edit" data-id="${g.id}">Editar</button>
           <button class="btn-today btn-delete-expense" data-goal-action="del" data-id="${g.id}">Apagar meta</button>
         </div>
       </div>`;
@@ -1057,7 +1079,31 @@ function wireGoals() {
     const { goalAction: action, id } = btn.dataset;
     const goal = state.goals.find((g) => g.id === id);
     if (!goal) return;
-    if (action === 'del') {
+    if (action === 'edit') {
+      state.editingGoalId = id;
+      renderGoals();
+      return;
+    }
+    if (action === 'cancel') {
+      state.editingGoalId = null;
+      renderGoals();
+      return;
+    }
+    if (action === 'save') {
+      const card = btn.closest('[data-goal-card]');
+      const field = (name) => card.querySelector(`[data-goal-field="${name}"]`).value;
+      const target = parseFloat(field('target'));
+      if (!(target > 0)) {
+        alert('O objetivo tem de ser maior que zero.');
+        return;
+      }
+      await store.updateGoal(id, {
+        name: field('name').trim() || goal.name,
+        target,
+        saved: Math.max(0, parseFloat(field('saved')) || 0),
+      });
+      state.editingGoalId = null;
+    } else if (action === 'del') {
       if (!confirm(`Apagar a meta "${goal.name}"?`)) return;
       await store.deleteGoal(id);
     } else {
