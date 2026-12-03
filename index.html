@@ -300,22 +300,28 @@
     <main>
       <section class="stat-row" aria-label="Balanço do mês">
         <div class="stat-tile">
-          <span class="stat-label">Orçamento mensal</span>
+          <span class="stat-label"><span class="legend-dot bal-fixo"></span>Orçamento</span>
           <strong id="stat-income" class="stat-value"></strong>
-          <span id="stat-income-detail" class="stat-detail"></span>
+          <span class="stat-detail">fixo todos os meses</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label"><span class="legend-dot bal-rend"></span>Rendimentos</span>
+          <strong id="stat-earned" class="stat-value"></strong>
+          <span class="stat-detail">recebidos no mês</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label"><span class="legend-dot bal-invest"></span>Investimentos</span>
+          <strong id="stat-invested" class="stat-value"></strong>
+          <span id="stat-invest-earnings" class="stat-detail"></span>
         </div>
         <div class="stat-tile">
           <span class="stat-label"><span class="legend-dot bal-gastos"></span>Gastos</span>
           <strong id="stat-expenses" class="stat-value"></strong>
         </div>
         <div class="stat-tile">
-          <span class="stat-label"><span class="legend-dot bal-invest"></span>Investido</span>
-          <strong id="stat-invested" class="stat-value"></strong>
-          <span class="stat-detail">não conta como gasto</span>
-        </div>
-        <div class="stat-tile">
           <span class="stat-label"><span class="legend-dot bal-sobra"></span>Sobrou</span>
           <strong id="stat-balance" class="stat-value"></strong>
+          <span class="stat-detail">do orçamento: 400 € − gastos</span>
         </div>
       </section>
 

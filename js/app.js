@@ -819,15 +819,16 @@ function renderResumo() {
   const salary = budgetDisplay(BUDGET_TOTAL_EUR);
   const investEarnings = investmentEarningsForMonth(state.resumoMonth.year, state.resumoMonth.month);
   const earned = incomeForMonth(state.resumoMonth.year, state.resumoMonth.month);
-  const income = salary + investEarnings + earned;
   const spent = totalForMonth(state.resumoMonth.year, state.resumoMonth.month);
   const invested = investedInMonth(state.resumoMonth.year, state.resumoMonth.month);
-  // Money put into investments is still yours, so it is not counted as spent.
-  const balance = income - spent;
+  // What is left is taken from the fixed budget only; rendimentos and
+  // investments are shown apart and do not change it.
+  const balance = salary - spent;
   const positive = balance >= 0;
 
-  el.statIncome.textContent = formatAmount(income);
-  el.statIncomeDetail.textContent = `Orçamento ${formatAmount(salary)} · Rendimentos ${formatAmount(earned)} · Investimentos ${formatAmount(investEarnings)}`;
+  el.statIncome.textContent = formatAmount(salary);
+  document.getElementById('stat-earned').textContent = formatAmount(earned);
+  document.getElementById('stat-invest-earnings').textContent = `Ganhos: ${formatAmount(investEarnings)}`;
   el.statExpenses.textContent = formatAmount(spent);
   el.statInvested.textContent = formatAmount(invested);
   el.statBalance.textContent = `${positive ? '▲' : '▼'} ${formatAmount(Math.abs(balance))}`;
@@ -848,7 +849,7 @@ function renderResumo() {
   el.balanceNote.hidden = positive;
   el.balanceNote.textContent = positive
     ? ''
-    : `Gastaste mais ${formatAmount(-balance)} do que o dinheiro obtido (${formatAmount(income)}).`;
+    : `Gastaste mais ${formatAmount(-balance)} do que o orçamento mensal (${formatAmount(salary)}).`;
 
   const categoryTotals = totalForMonthByCategory(state.resumoMonth.year, state.resumoMonth.month);
 
@@ -1154,7 +1155,7 @@ function renderAnos() {
   const incomeTotal = monthlyIncome.reduce((a, b) => a + b, 0);
   const incomeCount = state.incomes.filter((i) => parseISODate(i.date).getFullYear() === year).length;
   document.getElementById('year-incomes').textContent = formatAmount(incomeTotal);
-  document.getElementById('year-incomes-detail').textContent = `${incomeCount} ${incomeCount === 1 ? 'entrada' : 'entradas'} · sobra ${formatAmount(incomeTotal - spent)} face aos gastos`;
+  document.getElementById('year-incomes-detail').textContent = `${incomeCount} ${incomeCount === 1 ? 'entrada' : 'entradas'}`;
   document.getElementById('year-avg').textContent = counted ? formatAmount(spent / counted) : formatAmount(0);
   document.getElementById('year-avg-detail').textContent = counted ? `em ${counted} ${counted === 1 ? 'mês' : 'meses'}` : 'ano ainda não começou';
   document.getElementById('year-invested').textContent = formatAmount(invested);
