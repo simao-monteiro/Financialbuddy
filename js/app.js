@@ -822,7 +822,8 @@ function renderResumo() {
   const income = salary + investEarnings + earned;
   const spent = totalForMonth(state.resumoMonth.year, state.resumoMonth.month);
   const invested = investedInMonth(state.resumoMonth.year, state.resumoMonth.month);
-  const balance = income - spent - invested;
+  // Money put into investments is still yours, so it is not counted as spent.
+  const balance = income - spent;
   const positive = balance >= 0;
 
   el.statIncome.textContent = formatAmount(income);
@@ -839,16 +840,15 @@ function renderResumo() {
     { label: 'Rendimentos', value: earned, colorClass: 'bal-rend', group: 'Entradas' },
     { label: 'Ganhos de investimento', value: investEarnings, colorClass: 'bal-juros', group: 'Entradas' },
     { label: 'Gastos', value: spent, colorClass: 'bal-gastos', group: 'Saídas' },
-    { label: 'Investido', value: invested, colorClass: 'bal-invest', group: 'Saídas' },
   ];
   render3DPieChart(el.balancePieContainer, balanceItems, formatAmount, {
-    emptyMessage: 'Sem ganhos, gastos nem investimentos neste mês.',
-    ariaLabel: 'Orçamento mensal, ganhos de investimento, gastos e dinheiro investido no mês',
+    emptyMessage: 'Sem ganhos nem gastos neste mês.',
+    ariaLabel: 'Orçamento mensal, rendimentos, ganhos de investimento e gastos no mês',
   });
   el.balanceNote.hidden = positive;
   el.balanceNote.textContent = positive
     ? ''
-    : `Gastaste e investiste mais ${formatAmount(-balance)} do que o dinheiro obtido (${formatAmount(income)}).`;
+    : `Gastaste mais ${formatAmount(-balance)} do que o dinheiro obtido (${formatAmount(income)}).`;
 
   const categoryTotals = totalForMonthByCategory(state.resumoMonth.year, state.resumoMonth.month);
 
